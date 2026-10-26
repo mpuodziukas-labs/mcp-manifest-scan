@@ -41,10 +41,13 @@ def results():
     return "\n".join(lines)
 
 
-def main():
+def main(argv=()):
+    if argv:
+        print("evaluate: unexpected argument: " + argv[0], file=sys.stderr)
+        return 2
     print(results())
     return 0 if all(e == g for _, e, g, _ in rows()) else 1
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
