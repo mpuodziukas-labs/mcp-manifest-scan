@@ -19,7 +19,6 @@ Python 3 standard library only. No network. No MCP server is started or contacte
 | Out of scope | Server runtime behaviour, tool return values, descriptions that change after the scan, lockfiles and hashes, false positive rates on real manifests (see Limitations). |
 | Owner | Michael Puodziukas, michael@puodziukas.dev |
 | Opened | 2026-10-10 |
-| Last verified | 2026-10-25, `caught 15/15 bad, clean passed 4/4` |
 | Oracle | `python3 evaluate.py`, last line `caught 15/15 bad, clean passed 4/4`; `python3 mutants.py`, last line `mutants killed 15/15` |
 | Dependencies | Runtime: Python 3 standard library only (json, os, pathlib, re, sys, unicodedata). Test: pytest. |
 | Supported platforms | macOS (both oracles measured here, rc=0); Linux through the ubuntu-latest runner in .github/workflows/ci.yml (not measured here). |
