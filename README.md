@@ -33,7 +33,7 @@ python3 mutants.py
 ## Run it in 60 seconds
 
 ```
-python3 -m pip install pytest
+python3 -m pip install --require-hashes -r requirements-dev.txt
 python3 evaluate.py
 python3 -m pytest -q
 python3 mcp_scan.py fixtures/bad_15_combo.json
@@ -105,7 +105,7 @@ Scan a manifest yourself: `python3 mcp_scan.py fixtures/bad_15_combo.json` (exit
 | `mcp_scan.py` exits with code two | The input is unreadable or malformed, or no path was given (it fails closed) | Pass a readable manifest JSON file | `python3 mcp_scan.py fixtures/clean_01_scoped_fs.json` |
 | A harmless manifest is flagged HIGH | The description check is pattern based, and a benign description matched a pattern | Read the finding, then reword the description or record the miss under Limitations | `python3 mcp_scan.py fixtures/clean_02_search.json` |
 | `mutants.py` prints a LIVE line | A defense edit that the tests do not detect, which is a gap in `tests/test_proof.py` | Add or tighten a test until that line prints RED | `python3 mutants.py` |
-| `mutants.py` prints `control FAIL` or `pattern matched` | The unmodified tests fail in the copy (for example pytest is missing), or the source line a mutant targets has moved | Run `python3 -m pip install pytest`, or update the pattern in `mutants.py` | `python3 mutants.py` |
+| `mutants.py` prints `control FAIL` or `pattern matched` | The unmodified tests fail in the copy (for example pytest is missing), or the source line a mutant targets has moved | Run `python3 -m pip install --require-hashes -r requirements-dev.txt`, or update the pattern in `mutants.py` | `python3 mutants.py` |
 
 ## Emergency procedure
 
