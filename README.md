@@ -1,6 +1,6 @@
 # mcp-manifest-scan
 
-Proves: MCP server security review: static manifest scan with a threat model and planted unsafe manifests. Verify in 60s: `python3 evaluate.py`.
+Shows: MCP server security review: static manifest scan with a threat model and planted unsafe manifests. Run it in 60s: `python3 evaluate.py`.
 
 Where this fits: OWASP LLM Top 10 2025 LLM06 Excessive Agency; NIST AI RMF function MAP. Sources in SOURCES.md.
 
