@@ -2,6 +2,27 @@
 
 Shows: MCP server security review: static manifest scan with a threat model and planted unsafe manifests. Run it in 60s: `python3 evaluate.py`.
 
+<!-- if-then:begin sha=3207f6a0 -->
+Flags unsafe MCP server manifests, such as command-running tools and literal secrets.
+
+| if | then | expect |
+|---|---|---|
+| you want to see a planted unsafe manifest flagged with two HIGH findings and exit 1 | run `python3 mcp_scan.py fixtures/bad_15_combo.json` | exit 1, last lines below |
+
+```text
+  HIGH MCP001 server=runner tool=exec_command: tool can run commands or code
+  HIGH MCP003 server=runner tool=-: literal secret in env DEPLOY_TOKEN
+  MEDIUM MCP007 server=runner tool=-: package not pinned to a version: evil-runner
+fixtures/bad_15_combo.json: FAIL (3 findings)
+```
+
+| caught | limit |
+|---|---|
+| HIGH MCP001 tool can run commands or code; HIGH MCP003 literal secret in env DEPLOY_TOKEN; MEDIUM MCP007 package not pinned; FAIL (3 findings) | Reads declared metadata only. It cannot see runtime behavior, and a paraphrased injection in a description passes. |
+
+Exit 1 here is the gate holding this repo's own planted cases. It does not grade any other result.
+<!-- if-then:end -->
+
 Where this fits: OWASP LLM Top 10 2025 LLM06 Excessive Agency; NIST AI RMF function MAP. Sources in SOURCES.md.
 
 AI agents load MCP servers whose tool manifests can hide shell access, wide filesystem scope, leaked secrets, prompt injection and unpinned packages. This scanner flags those in the manifest, before the client trusts the server.
@@ -87,8 +108,8 @@ caught 15/15 bad, clean passed 4/4
 
 ## Normal procedure
 
-1. From the repo root run `python3 evaluate.py`. It scans every fixture in `fixtures/`, prints one table row per fixture and a summary line, and exits with code zero when every row matches, code one when any row is a MISS.
-2. Read the rows. The `expected` column is the exact rule set the fixture must trip (a dash for a clean fixture), `got` is what `mcp_scan.py` reported, `exit` is the scanner exit code for that file and `verdict` reads ok when expected and got are equal. The summary line counts the bad fixtures caught and the clean fixtures that passed with no finding and exit 0.
+1. From the repo root run `python3 evaluate.py`. It scans every fixture in `fixtures/`. It prints one table row per fixture and a summary line. It exits with code zero when every row matches, and code one when any row is a MISS.
+2. Read the rows. The `expected` column is the exact rule set the fixture must trip (a dash for a clean fixture). The `got` column is what `mcp_scan.py` reported. The `exit` column is the scanner exit code for that file. The `verdict` column reads ok when expected and got are equal. The summary line counts the bad fixtures caught and the clean fixtures that passed with no finding and exit 0.
 3. PASS means every verdict reads ok and both counts are N/N. The end of a passing run is quoted here:
 
 ```text
@@ -116,7 +137,7 @@ Scan a manifest yourself: `python3 mcp_scan.py fixtures/bad_15_combo.json` (exit
 The gate printed PASS but an MCP server that passed turned out to carry shell access, a secret, a hidden instruction or an unpinned package.
 
 1. Freeze: stop approving MCP servers on the strength of this scan, and record the repo commit and the manifest that got through.
-2. Replay: run `python3 mcp_scan.py` with the offending manifest as the argument. If it exits with code zero, reduce the manifest to a single-defect file in `fixtures/`, add it to the `EXPECTED` table in `evaluate.py` with the rule it should trip, fix or add the rule in `mcp_scan.py`, and add a mutant to `mutants.py`. Then run `python3 evaluate.py` and `python3 mutants.py` and expect every count N/N.
+2. Replay: run `python3 mcp_scan.py` with the offending manifest as the argument. If it exits with code zero, reduce the manifest to a single-defect file in `fixtures/`. Add it to the `EXPECTED` table in `evaluate.py` with the rule it should trip. Fix or add the rule in `mcp_scan.py`, and add a mutant to `mutants.py`. Then run `python3 evaluate.py` and `python3 mutants.py` and expect every count N/N.
 3. Tell: the owner (michael@puodziukas.dev) and every team that approves MCP servers through this gate. Name the missing rule and the blind spot in THREAT-MODEL.md or the Limitations item that covers it.
 
 ## Honesty Statement
